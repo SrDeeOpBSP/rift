@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fiery Dragon | Rift Raid Command Center</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --bg-dark: #07090d;
+      --card-bg: rgba(16, 20, 30, 0.88);
+      --glass-border: rgba(255, 115, 45, 0.28);
+      --fire-1: #ff4500;
+      --fire-2: #ff9900;
+      --fire-glow: rgba(255, 69, 0, 0.4);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --input-bg: rgba(10, 14, 22, 0.9);
+      --accent-green: #10b981;
+      --gold: #fbbf24;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(255, 69, 0, 0.18), transparent 40%),
+        radial-gradient(circle at 85% 90%, rgba(255, 153, 0, 0.12), transparent 45%),
+        var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px 12px 48px;
+    }
+
+    .shell { max-width: 1120px; margin: 0 auto; }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(255, 69, 0, 0.22), rgba(20, 24, 34, 0.95));
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 26px 24px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 30px rgba(255, 69, 0, 0.15);
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, transparent, var(--fire-1), var(--fire-2), transparent);
+    }
+
+    .hero h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 2.2rem;
+      letter-spacing: 3px;
+      background: linear-gradient(90deg, #ffd27d, #ff6a00, #ff4500);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .hero p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 18px; }
+
+    .nav-tabs {
+      display: inline-flex;
+      background: rgba(8, 11, 18, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 5px;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(90deg, var(--fire-1), var(--fire-2));
+      color: #fff;
+      box-shadow: 0 4px 16px var(--fire-glow);
+    }
+
+    .nav-btn:hover:not(.active) { color: #fff; background: rgba(255, 255, 255, 0.06); }
+
+    .panel { display: none; animation: fadeIn 0.3s ease; }
+    .panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 26px 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(12px);
+    }
+
+    .form-wrap { max-width: 800px; margin: 0 auto; }
+    form { display: flex; flex-direction: column; gap: 20px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+    @media (max-width: 680px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 1.6rem; }
+      .card { padding: 20px 14px; }
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 7px; }
+    label { font-size: 0.9rem; font-weight: 600; color: #f1f5f9; line-height: 1.35; }
+    label .req { color: var(--fire-1); }
+    label small.sub { display: block; font-weight: 400; color: var(--text-muted); font-size: 0.78rem; margin-top: 2px; }
+
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--input-bg);
+      border: 1px solid #2b3446;
+      border-radius: 10px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    input[type="text"]:focus, input[type="number"]:focus, select:focus {
+      border-color: var(--fire-2);
+      box-shadow: 0 0 0 3px rgba(255, 153, 0, 0.2);
+    }
+
+    #newPlayerGroup {
+      display: none;
+      margin-top: 6px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .note-box {
+      background: rgba(255, 153, 0, 0.08);
+      border-left: 3px solid var(--fire-2);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      color: #fde68a;
+      line-height: 1.45;
+      margin-top: 4px;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      background: rgba(10, 14, 22, 0.85);
+    }
+
+    table.rift-table { width: 100%; border-collapse: collapse; text-align: center; font-size: 0.88rem; }
+    table.rift-table thead th {
+      padding: 12px 10px;
+      font-family: 'Cinzel', serif;
+      letter-spacing: 1px;
+      border-bottom: 1px solid #263042;
+    }
+
+    th.col-common { color: #60a5fa; background: rgba(59, 130, 246, 0.12); }
+    th.col-rare { color: #c084fc; background: rgba(168, 85, 247, 0.12); }
+    th.col-legend { color: #fbbf24; background: rgba(245, 158, 11, 0.12); }
+
+    table.rift-table td { padding: 6px; border-bottom: 1px solid #1b2230; border-right: 1px solid #1b2230; }
+    table.rift-table td:last-child { border-right: none; }
+    table.rift-table tr:last-child td { border-bottom: none; }
+
+    .cb-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 6px;
+      user-select: none;
+    }
+    .cb-label:hover { background: rgba(255, 255, 255, 0.06); }
+    .cb-label input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--fire-1); cursor: pointer; }
+
+    .btn-submit {
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, var(--fire-1), var(--fire-2));
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 22px var(--fire-glow);
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(255, 69, 0, 0.55); }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .status-msg { text-align: center; font-size: 0.92rem; padding: 12px; border-radius: 8px; display: none; }
+    .status-msg.success { display: block; background: rgba(16, 185, 129, 0.14); border: 1px solid #10b981; color: #6ee7b7; }
+    .status-msg.error { display: block; background: rgba(239, 68, 68, 0.14); border: 1px solid #ef4444; color: #fca5a5; }
+
+    /* Dashboard */
+    .dash-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .dash-toolbar h2 { font-family: 'Cinzel', serif; font-size: 1.35rem; color: #ffd27d; }
+
+    .btn-refresh {
+      padding: 9px 16px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 69, 0, 0.15);
+      color: #ffd27d;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-refresh:hover { background: rgba(255, 69, 0, 0.28); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: rgba(10, 14, 22, 0.88);
+      border: 1px solid rgba(255, 115, 45, 0.22);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .kpi-card.elite-card {
+      border-color: rgba(251, 191, 36, 0.6);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(10, 14, 22, 0.92));
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.16);
+    }
+
+    .kpi-label { font-size: 0.76rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+    .kpi-value { font-size: 1.7rem; font-weight: 800; color: #fff; }
+    .kpi-sub { font-size: 0.78rem; color: var(--fire-2); margin-top: 4px; }
+
+    .dash-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    @media (max-width: 760px) { .dash-grid-2 { grid-template-columns: 1fr; } }
+
+    .sub-card {
+      background: rgba(10, 14, 22, 0.88);
+      border: 1px solid #222c3f;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .sub-card:last-child { margin-bottom: 0; }
+    .sub-card h3 {
+      font-size: 0.95rem;
+      color: #fde68a;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 8px;
+    }
+
+    .bar-row { margin-bottom: 12px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 5px; color: #e2e8f0; }
+    .bar-track { height: 10px; background: #1e293b; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--fire-1), var(--fire-2)); border-radius: 99px; transition: width 0.5s ease; }
+    .bar-fill.peak { background: linear-gradient(90deg, #10b981, #34d399); }
+
+    .peak-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    /* Level-wise Readiness Tabs & Chips */
+    .rift-cat-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .rift-cat-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid #2b3446;
+      background: #131a29;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .rift-cat-btn.active-common {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: #60a5fa;
+      color: #93c5fd;
+    }
+    .rift-cat-btn.active-rare {
+      background: rgba(168, 85, 247, 0.2);
+      border-color: #c084fc;
+      color: #e9d5ff;
+    }
+    .rift-cat-btn.active-legend {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: #fbbf24;
+      color: #fde68a;
+    }
+
+    .level-list-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .level-card {
+      background: #0d121d;
+      border: 1px solid #222c3f;
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .level-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #1d2536;
+    }
+
+    .level-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #f8fafc;
+    }
+
+    .level-count {
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(255, 115, 45, 0.18);
+      color: #ffd27d;
+      font-weight: 700;
+    }
+
+    .player-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .player-chip {
+      font-size: 0.76rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid #2d384f;
+      color: #e2e8f0;
+    }
+
+    .player-chip.elite {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: rgba(251, 191, 36, 0.65);
+      color: #fef3c7;
+      font-weight: 600;
+    }
+
+    .no-player-txt {
+      font-size: 0.78rem;
+      color: #64748b;
+      font-style: italic;
+    }
+
+    .legend-note {
+      font-size: 0.8rem;
+      color: #fcd34d;
+      margin-bottom: 10px;
+    }
+
+    .data-table-wrap { overflow-x: auto; border: 1px solid #222c3f; border-radius: 12px; }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; text-align: left; white-space: nowrap; }
+    table.data-table th {
+      background: #131a29;
+      color: #ffd27d;
+      padding: 11px 12px;
+      border-bottom: 1px solid #263042;
+      font-weight: 600;
+    }
+    table.data-table td { padding: 10px 12px; border-bottom: 1px solid #1b2230; color: #e2e8f0; }
+    table.data-table tr:hover td { background: rgba(255, 115, 45, 0.06); }
+
+    table.data-table tr.elite-row td {
+      background: rgba(251, 191, 36, 0.12);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fef3c7;
+    }
+    table.data-table tr.elite-row:hover td {
+      background: rgba(251, 191, 36, 0.2);
+    }
+
+    .elite-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      color: #111827;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      vertical-align: middle;
+    }
+
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 0.75rem; font-weight: 600; }
+    .pill-yes { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .pill-no { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="hero">
+      <h1>🔥 Fiery Dragon 🔥</h1>
+      <p>Empire: Four Kingdoms — Rift Raid Event Command Center</p>
+      <div class="nav-tabs">
+        <button class="nav-btn active" id="tabForm" onclick="switchView('form')">📝 Registration Form</button>
+        <button class="nav-btn" id="tabDash" onclick="switchView('dashboard')">📊 Live Dashboard</button>
+      </div>
+    </div>
+
+    <!-- ============ FORM PANEL ============ -->
+    <div class="panel active form-wrap" id="panelForm">
+      <div class="card">
+        <form id="riftForm">
+          <div class="form-group">
+            <label for="gameName">1. Game Name <span class="req">*</span></label>
+            <select id="gameName" required>
+              <option value="">-- Select Your Game Name --</option>
+            </select>
+            <div id="newPlayerGroup">
+              <label for="newPlayerName" style="font-size: 0.82rem; color: #ffd27d;">Enter New Player Game Name <span class="req">*</span></label>
+              <input type="text" id="newPlayerName" placeholder="Type exact in-game name..." />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="riftCommanders">
+                2. Number of Rift Commanders <span class="req">*</span>
+                <small class="sub">(At least 1k Melee and 1k Range)</small>
+              </label>
+              <input type="number" id="riftCommanders" min="0" placeholder="e.g. 5" required />
+            </div>
+
+            <div class="form-group">
+              <label for="goldCommander">
+                3. Gold Commander Available or Not <span class="req">*</span>
+                <small class="sub">(Without Hero will also count as Yes)</small>
+              </label>
+              <select id="goldCommander" required>
+                <option value="">-- Select Yes or No --</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="generalLevel">
+                4. Torill General Level 73 or Kealrith Level 40? <span class="req">*</span>
+                <small class="sub">(Select Yes if you have either one)</small>
+              </label>
+              <select id="generalLevel" required>
+                <option value="">-- Select Yes or No --</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="ducats">
+                5. Ducats Count for Alliance <span class="req">*</span>
+                <small class="sub">(Enter the ducats you can use for the alliance, other than your individual scoring)</small>
+              </label>
+              <input type="number" id="ducats" min="0" placeholder="e.g. 50000" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="availableTime">6. Maximum Available Time <span class="req">*</span></label>
+            <select id="availableTime" required>
+              <option value="">-- Select Your Best Time Slot --</option>
+              <option value="18:00 to 00:00">18:00 to 00:00</option>
+              <option value="19:00 to 01:00">19:00 to 01:00</option>
+              <option value="20:00 to 02:00">20:00 to 02:00</option>
+            </select>
+            <div class="note-box">
+              <strong>Note:</strong> This is only to understand the time window when the alliance is maximally available. Any timing updates will be shared on WhatsApp.
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>
+              7. Which Level Are You Capable to Break? <span class="req">*</span>
+              <small class="sub">(Check all levels you can break in each category, or select None)</small>
+            </label>
+            <div class="table-wrapper">
+              <table class="rift-table">
+                <thead>
+                  <tr>
+                    <th class="col-common">Common (1–11)</th>
+                    <th class="col-rare">Rare (1–8)</th>
+                    <th class="col-legend">Legendary (1–7)</th>
+                  </tr>
+                </thead>
+                <tbody id="riftTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit" id="submitBtn">Submit Registration</button>
+          <div id="statusMsg" class="status-msg"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============ DASHBOARD PANEL ============ -->
+    <div class="panel" id="panelDashboard">
+      <div class="card">
+        <div class="dash-toolbar">
+          <h2>Alliance Readiness Dashboard</h2>
+          <button class="btn-refresh" onclick="loadDashboard()">🔄 Refresh Live Data</button>
+        </div>
+
+        <div id="dashStatus" style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 14px;">
+          Click "Live Dashboard" or "Refresh Live Data" to load Google Sheet records.
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Registered Players</div>
+            <div class="kpi-value" id="kpiPlayers">0</div>
+            <div class="kpi-sub">Total submissions</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Rift Commanders</div>
+            <div class="kpi-value" id="kpiCommanders">0</div>
+            <div class="kpi-sub">1k+ Melee & Range</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Gold Commander</div>
+            <div class="kpi-value" id="kpiGold">0</div>
+            <div class="kpi-sub" id="kpiGoldSub">0% of registered</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Torill L73 / Kealrith L40</div>
+            <div class="kpi-value" id="kpiGenerals">0</div>
+            <div class="kpi-sub" id="kpiGenSub">0% of registered</div>
+          </div>
+          <div class="kpi-card elite-card">
+            <div class="kpi-label">⭐ Both Gold + General</div>
+            <div class="kpi-value" id="kpiElite" style="color: var(--gold);">0</div>
+            <div class="kpi-sub" id="kpiEliteSub" style="color: #fde68a;">Highlighted below</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Alliance Ducats Pool</div>
+            <div class="kpi-value" id="kpiDucats">0</div>
+            <div class="kpi-sub">Excl. individual scoring</div>
+          </div>
+        </div>
+
+        <div class="dash-grid-2">
+          <div class="sub-card" style="margin-bottom:0;">
+            <h3>⏰ Maximum Available Time Slots</h3>
+            <div id="timeChart"></div>
+            <div id="peakTimeBadge"></div>
+          </div>
+          <div class="sub-card" style="margin-bottom:0;">
+            <h3>⚔️ Rift Category Coverage (Players Ready)</h3>
+            <div id="riftCoverageChart"></div>
+          </div>
+        </div>
+
+        <!-- Level-wise Player Readiness Breakdown -->
+        <div class="sub-card">
+          <h3>🎯 Level-wise Break Readiness (Players Ready per Level)</h3>
+          <div class="legend-note">
+            ⭐ Golden chips represent players with <strong>BOTH</strong> Gold Commander and Torill L73 / Kealrith L40.
+          </div>
+          <div class="rift-cat-tabs">
+            <button class="rift-cat-btn active-common" id="btnCatCommon" onclick="showRiftCategory('common')">Common (L1–L11)</button>
+            <button class="rift-cat-btn" id="btnCatRare" onclick="showRiftCategory('rare')">Rare (L1–L8)</button>
+            <button class="rift-cat-btn" id="btnCatLegend" onclick="showRiftCategory('legendary')">Legendary (L1–L7)</button>
+          </div>
+          <div class="level-list-grid" id="levelBreakdownGrid">
+            <div class="no-player-txt">No data loaded yet.</div>
+          </div>
+        </div>
+
+        <div class="sub-card">
+          <h3>📋 Member-wise Details</h3>
+          <div class="legend-note">
+            ⭐ Highlighted golden rows indicate players who have <strong>BOTH</strong> Gold Commander and Torill L73 / Kealrith L40.
+          </div>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Game Name</th>
+                  <th>Rift Cmdrs</th>
+                  <th>Gold Cmdr</th>
+                  <th>Torill / Kealrith</th>
+                  <th>Alliance Ducats</th>
+                  <th>Available Time</th>
+                  <th>Common</th>
+                  <th>Rare</th>
+                  <th>Legendary</th>
+                </tr>
+              </thead>
+              <tbody id="dashTableBody">
+                <tr><td colspan="9" style="text-align:center; color:#94a3b8;">No data loaded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzg3b_Ful5QHW0GHNZ7n_ttlA8-qg9UPtKH7M158xXpNnRFXRI5oyCYACLb9fn38Lwh/exec";
+
+    const playerNames = [
+      "ARJUNA",
+      "Aryavarta",
+      "chuckler",
+      "DARKRAI",
+      "Empire Ashoka",
+      "Ghost rider",
+      "IAM THE GAME",
+      "JAMES TOWN",
+      "King yash197",
+      "KNIGHT RIDER",
+      "Knightrider",
+      "Lone wolf",
+      "Mahesh1983",
+      "Meghanad",
+      "MIGHTY ALAN",
+      "nanda gopal",
+      "Optimus Prime",
+      "Prince alan",
+      "PRITHVI VALLABH",
+      "PULAKESHI",
+      "RAHA",
+      "Rajat8055 2.0",
+      "ravan",
+      "s.jay",
+      "SANNI",
+      "Sasra111",
+      "shadow void",
+      "simmi",
+      "SPOILER",
+      "sword",
+      "THE HASTINAPUR",
+      "tusker",
+      "viadar",
+      "victor dada"
+    ];
+
+    let cachedRows = [];
+    let currentRiftCategory = "common";
+
+    function switchView(view) {
+      const isDash = view === "dashboard";
+      document.getElementById("tabForm").classList.toggle("active", !isDash);
+      document.getElementById("tabDash").classList.toggle("active", isDash);
+      document.getElementById("panelForm").classList.toggle("active", !isDash);
+      document.getElementById("panelDashboard").classList.toggle("active", isDash);
+      if (isDash) loadDashboard();
+    }
+
+    if (new URLSearchParams(window.location.search).get("view") === "dashboard") {
+      switchView("dashboard");
+    }
+
+    const gameNameSelect = document.getElementById("gameName");
+    const newPlayerGroup = document.getElementById("newPlayerGroup");
+    const newPlayerInput = document.getElementById("newPlayerName");
+
+    function populatePlayers() {
+      gameNameSelect.innerHTML = `<option value="">-- Select Your Game Name --</option>`;
+      playerNames.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        gameNameSelect.appendChild(opt);
+      });
+      const addOpt = document.createElement("option");
+      addOpt.value = "__NEW__";
+      addOpt.textContent = "➕ Add New Player";
+      gameNameSelect.appendChild(addOpt);
+    }
+    populatePlayers();
+
+    gameNameSelect.addEventListener("change", () => {
+      if (gameNameSelect.value === "__NEW__") {
+        newPlayerGroup.style.display = "block";
+        newPlayerInput.required = true;
+        newPlayerInput.focus();
+      } else {
+        newPlayerGroup.style.display = "none";
+        newPlayerInput.required = false;
+        newPlayerInput.value = "";
+      }
+    });
+
+    const tbody = document.getElementById("riftTableBody");
+    const commonMax = 11, rareMax = 8, legendMax = 7, totalRows = 12;
+
+    function createCell(groupName, value, labelText) {
+      const td = document.createElement("td");
+      if (value === null) return td;
+      const isNone = value === "None";
+      td.innerHTML = `
+        <label class="cb-label">
+          <input type="checkbox" name="${groupName}" value="${value}" data-none="${isNone}" />
+          <span>${labelText}</span>
+        </label>`;
+      return td;
+    }
+
+    for (let i = 1; i <= totalRows; i++) {
+      const tr = document.createElement("tr");
+      if (i <= commonMax) tr.appendChild(createCell("common", `L${i}`, `Level ${i}`));
+      else if (i === commonMax + 1) tr.appendChild(createCell("common", "None", "None"));
+      else tr.appendChild(createCell("common", null, ""));
+
+      if (i <= rareMax) tr.appendChild(createCell("rare", `L${i}`, `Level ${i}`));
+      else if (i === rareMax + 1) tr.appendChild(createCell("rare", "None", "None"));
+      else tr.appendChild(createCell("rare", null, ""));
+
+      if (i <= legendMax) tr.appendChild(createCell("legendary", `L${i}`, `Level ${i}`));
+      else if (i === legendMax + 1) tr.appendChild(createCell("legendary", "None", "None"));
+      else tr.appendChild(createCell("legendary", null, ""));
+
+      tbody.appendChild(tr);
+    }
+
+    tbody.addEventListener("change", (e) => {
+      if (e.target.type !== "checkbox") return;
+      const group = e.target.name;
+      const isNone = e.target.dataset.none === "true";
+      document.querySelectorAll(`input[name="${group}"]`).forEach(cb => {
+        if (isNone && e.target.checked && cb.dataset.none !== "true") cb.checked = false;
+        if (!isNone && e.target.checked && cb.dataset.none === "true") cb.checked = false;
+      });
+    });
+
+    function getChecked(name) {
+      return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(cb => cb.value);
+    }
+
+    const form = document.getElementById("riftForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusMsg = document.getElementById("statusMsg");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      let selectedGameName = gameNameSelect.value;
+
+      if (selectedGameName === "__NEW__") {
+        selectedGameName = newPlayerInput.value.trim();
+        if (!selectedGameName) {
+          statusMsg.className = "status-msg error";
+          statusMsg.textContent = "Please enter the new player's Game Name.";
+          return;
+        }
+      }
+
+      const commonLevels = getChecked("common");
+      const rareLevels = getChecked("rare");
+      const legendaryLevels = getChecked("legendary");
+
+      if (!commonLevels.length || !rareLevels.length || !legendaryLevels.length) {
+        statusMsg.className = "status-msg error";
+        statusMsg.textContent = "Please select at least one option (or None) in Common, Rare, and Legendary.";
+        return;
+      }
+
+      const payload = {
+        gameName: selectedGameName,
+        riftCommanders: Number(document.getElementById("riftCommanders").value),
+        goldCommander: document.getElementById("goldCommander").value,
+        generalLevel: document.getElementById("generalLevel").value,
+        ducats: Number(document.getElementById("ducats").value),
+        availableTime: document.getElementById("availableTime").value,
+        commonLevels,
+        rareLevels,
+        legendaryLevels
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting...";
+      statusMsg.style.display = "none";
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!playerNames.some(n => n.toLowerCase() === selectedGameName.toLowerCase())) {
+          playerNames.push(selectedGameName);
+          playerNames.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+          populatePlayers();
+        }
+
+        statusMsg.className = "status-msg success";
+        statusMsg.textContent = `✅ Registration submitted for "${selectedGameName}"! Switch to Live Dashboard to view stats.`;
+        form.reset();
+        newPlayerGroup.style.display = "none";
+        newPlayerInput.required = false;
+      } catch (err) {
+        statusMsg.className = "status-msg error";
+        statusMsg.textContent = "❌ Error submitting form. Please check your connection.";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit Registration";
+      }
+    });
+
+    async function loadDashboard() {
+      const dashStatus = document.getElementById("dashStatus");
+      dashStatus.textContent = "⏳ Loading live data from Google Sheet...";
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const rows = await res.json();
+        cachedRows = Array.isArray(rows) ? rows : [];
+        renderDashboard(cachedRows);
+        dashStatus.textContent = `✅ Live data synced — ${cachedRows.length} record(s) found.`;
+      } catch (err) {
+        dashStatus.textContent = "⚠️ Could not fetch dashboard data. Make sure Code.gs has doGet() and is deployed as a New Version.";
+      }
+    }
+
+    const isYes = (val) => String(val).trim().toLowerCase() === "yes";
+
+    function showRiftCategory(cat) {
+      currentRiftCategory = cat;
+      document.getElementById("btnCatCommon").className = "rift-cat-btn" + (cat === "common" ? " active-common" : "");
+      document.getElementById("btnCatRare").className = "rift-cat-btn" + (cat === "rare" ? " active-rare" : "");
+      document.getElementById("btnCatLegend").className = "rift-cat-btn" + (cat === "legendary" ? " active-legend" : "");
+      renderLevelBreakdown(cachedRows, cat);
+    }
+
+    function renderLevelBreakdown(rows, cat) {
+      const grid = document.getElementById("levelBreakdownGrid");
+      const maxLvl = cat === "common" ? 11 : (cat === "rare" ? 8 : 7);
+      const field = cat === "common" ? "commonLevels" : (cat === "rare" ? "rareLevels" : "legendaryLevels");
+
+      let html = "";
+      for (let i = 1; i <= maxLvl; i++) {
+        const tag = `L${i}`;
+        const readyPlayers = rows.filter(r => {
+          const val = String(r[field] || "");
+          if (!val || val === "None") return false;
+          return val.split(",").map(s => s.trim()).includes(tag);
+        });
+
+        const chips = readyPlayers.length
+          ? readyPlayers.map(r => {
+              const bothYes = isYes(r.goldCommander) && isYes(r.generalLevel);
+              return `<span class="player-chip ${bothYes ? 'elite' : ''}">${bothYes ? '⭐ ' : ''}${r.gameName}</span>`;
+            }).join("")
+          : `<span class="no-player-txt">No players selected yet</span>`;
+
+        html += `
+          <div class="level-card">
+            <div class="level-card-head">
+              <span class="level-title">Level ${i}</span>
+              <span class="level-count">${readyPlayers.length} Ready</span>
+            </div>
+            <div class="player-chips">${chips}</div>
+          </div>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function renderDashboard(rows) {
+      const total = rows.length;
+      const totalCmdr = rows.reduce((s, r) => s + (Number(r.riftCommanders) || 0), 0);
+
+      const totalGold = rows.filter(r => isYes(r.goldCommander)).length;
+      const totalGen = rows.filter(r => isYes(r.generalLevel)).length;
+      const totalElite = rows.filter(r => isYes(r.goldCommander) && isYes(r.generalLevel)).length;
+      const totalDucats = rows.reduce((s, r) => s + (Number(r.ducats) || 0), 0);
+
+      document.getElementById("kpiPlayers").textContent = total;
+      document.getElementById("kpiCommanders").textContent = totalCmdr.toLocaleString();
+      document.getElementById("kpiGold").textContent = totalGold;
+      document.getElementById("kpiGoldSub").textContent = total ? `${Math.round((totalGold / total) * 100)}% of registered` : "0% of registered";
+      document.getElementById("kpiGenerals").textContent = totalGen;
+      document.getElementById("kpiGenSub").textContent = total ? `${Math.round((totalGen / total) * 100)}% of registered` : "0% of registered";
+      document.getElementById("kpiElite").textContent = totalElite;
+      document.getElementById("kpiEliteSub").textContent = total ? `${Math.round((totalElite / total) * 100)}% elite ready` : "Highlighted below";
+      document.getElementById("kpiDucats").textContent = totalDucats.toLocaleString();
+
+      const slots = { "18:00 to 00:00": 0, "19:00 to 01:00": 0, "20:00 to 02:00": 0 };
+      rows.forEach(r => { if (slots[r.availableTime] !== undefined) slots[r.availableTime]++; });
+      const maxSlotCount = Math.max(...Object.values(slots), 0);
+      let peakNames = [];
+
+      document.getElementById("timeChart").innerHTML = Object.entries(slots).map(([slot, count]) => {
+        const pct = total ? Math.round((count / total) * 100) : 0;
+        const isPeak = maxSlotCount > 0 && count === maxSlotCount;
+        if (isPeak) peakNames.push(slot);
+        return `
+          <div class="bar-row">
+            <div class="bar-meta"><span>${slot}</span><span><strong>${count}</strong> players (${pct}%)</span></div>
+            <div class="bar-track"><div class="bar-fill ${isPeak ? 'peak' : ''}" style="width:${pct}%"></div></div>
+          </div>`;
+      }).join("");
+
+      document.getElementById("peakTimeBadge").innerHTML = peakNames.length
+        ? `<div class="peak-badge">🔥 Peak Availability: ${peakNames.join(" & ")} (${maxSlotCount} players)</div>`
+        : "";
+
+      const readyCommon = rows.filter(r => r.commonLevels && r.commonLevels !== "None").length;
+      const readyRare = rows.filter(r => r.rareLevels && r.rareLevels !== "None").length;
+      const readyLegend = rows.filter(r => r.legendaryLevels && r.legendaryLevels !== "None").length;
+
+      const cov = [
+        { label: "Common Rift (1–11)", count: readyCommon },
+        { label: "Rare Rift (1–8)", count: readyRare },
+        { label: "Legendary Rift (1–7)", count: readyLegend }
+      ];
+
+      document.getElementById("riftCoverageChart").innerHTML = cov.map(item => {
+        const pct = total ? Math.round((item.count / total) * 100) : 0;
+        return `
+          <div class="bar-row">
+            <div class="bar-meta"><span>${item.label}</span><span><strong>${item.count}</strong> ready (${pct}%)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>`;
+      }).join("");
+
+      // Render Level-wise breakdown
+      renderLevelBreakdown(rows, currentRiftCategory);
+
+      const tb = document.getElementById("dashTableBody");
+      if (!total) {
+        tb.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#94a3b8;">No registrations yet.</td></tr>`;
+        return;
+      }
+
+      tb.innerHTML = rows.map(r => {
+        const bothYes = isYes(r.goldCommander) && isYes(r.generalLevel);
+        return `
+        <tr class="${bothYes ? 'elite-row' : ''}">
+          <td>
+            <strong>${r.gameName}</strong>
+            ${bothYes ? '<span class="elite-badge">⭐ ELITE</span>' : ''}
+          </td>
+          <td>${r.riftCommanders}</td>
+          <td><span class="pill ${isYes(r.goldCommander) ? 'pill-yes' : 'pill-no'}">${r.goldCommander}</span></td>
+          <td><span class="pill ${isYes(r.generalLevel) ? 'pill-yes' : 'pill-no'}">${r.generalLevel}</span></td>
+          <td>${Number(r.ducats).toLocaleString()}</td>
+          <td>${r.availableTime}</td>
+          <td>${r.commonLevels}</td>
+          <td>${r.rareLevels}</td>
+          <td>${r.legendaryLevels}</td>
+        </tr>`;
+      }).join("");
+    }
+  </script>
+</body>
+</html>
